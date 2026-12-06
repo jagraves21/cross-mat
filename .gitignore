@@ -6,6 +6,41 @@ __pycache__/
 # C extensions
 *.so
 
+# C extension build artifacts
+*.o
+*.obj
+*.a
+*.dylib
+*.pyd
+*.dll
+*.dSYM/
+builddir/
+.mesonpy-*/
+
+# LaTeX
+paper/**/*.aux
+paper/**/*.bbl
+paper/**/*.bcf
+paper/**/*.blg
+paper/**/*.fdb_latexmk
+paper/**/*.fls
+paper/**/*.out
+paper/**/*.run.xml
+paper/**/*.synctex.gz
+paper/**/*.toc
+paper/**/*.lof
+paper/**/*.lot
+paper/**/*.tdo
+paper/**/*.nav
+paper/**/*.snm
+paper/main.pdf
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
 # Distribution / packaging
 .Python
 build/
@@ -221,3 +256,4 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
