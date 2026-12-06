@@ -1,0 +1,396 @@
+\RequirePackage[l2tabu, orthodox]{nag}
+
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[showframe=false,letterpaper,margin=1in]{geometry}
+
+% encoding and font
+\usepackage[parfill]{parskip}  % no indent, paragraph skip instead
+\usepackage{setspace}
+\onehalfspacing
+
+% math packages
+\usepackage{amsmath, amssymb, mathtools, mathrsfs, bm}
+
+% custom paired delimiters
+\DeclarePairedDelimiter{\paren}{\lparen}{\rparen}
+\DeclarePairedDelimiter{\bracket}{\lbrack}{\rbrack}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\seq}{\langle}{\rangle}
+\DeclarePairedDelimiter{\ceil}{\lceil}{\rceil}
+\DeclarePairedDelimiter{\floor}{\lfloor}{\rfloor}
+
+% theorem environments
+\usepackage{amsthm, thmtools}
+
+% hyperlinks and clever referencing
+\usepackage{hyperref}
+\usepackage[nameinlink]{cleveref}
+\Crefname{problem}{Problem}{Problems}
+\Crefname{enumi}{Condition}{Conditions}
+
+% theorem declarations
+\declaretheorem[style=plain]{theorem}
+\declaretheorem[style=plain]{lemma}
+\declaretheorem[style=plain]{proposition}
+
+\declaretheorem[style=definition]{problem}
+\declaretheorem[style=definition]{definition}
+\declaretheorem[style=definition]{remark}
+\declaretheorem[style=definition]{example}
+
+\usepackage{tikz}
+\usetikzlibrary{matrix}
+\newcommand\x{\boldsymbol{\times}}
+
+\usepackage[colorinlistoftodos]{todonotes}
+\newcommand{\jeff}[2][]{\todo[#1,color=blue!40,author={Jeff}]{#2}}
+
+\begin{document}
+
+\begin{problem}
+\label{problem}
+Let $A = \paren{a_{i,j}}_{1\leq i,j\leq n}$ be an $n \times n$ matrix with $n > 1$. We wish to assign the values $1, \dots, n-1$ to the entries of $A$, excluding those on the main diagonal, such that the following two conditions are satisfied:
+\begin{enumerate}
+	\item \label{cond:row-col} For each $i$ in $1, \dots, n$, the multiplicity of the numbers $1, \dots, n-1$ appearing in the $i$th row and column (excluding the diagonal entry $a_{i,i}$) are the same.
+	\item \label{cond:off-row-col} For each $i$ in $1, \dots, n$, the multiplicity of the numbers $1, \dots, n-1$ appearing off of the $i$th row and the $i$th column (excluding the main diagonal) are the same.
+\end{enumerate}
+\end{problem}
+
+To better understand the nature of the solutions to \Cref{problem}, we begin by examining a few specific configurations. This exploration not only provides insight on the structure of valid configurations but also helps clarify the precise meaning of the conditions themselves. Building on these observations, we then describe a method for constructing a solution for square matrices of arbitrary size.
+
+\begin{example}
+\label{ex:3x3}
+Consider the following $3 \times 3$ matrix:
+\begin{equation*}
+	A = \begin{pmatrix}
+		\x & 1 & 2 \\
+		1 & \x & 1 \\
+		2 & 2 & \x
+	\end{pmatrix}\,.
+\end{equation*}
+The configuration seen in matrix $A$ is not a solution to our \namecref{problem} as it violates both \Cref{cond:row-col} and \Cref{cond:off-row-col}. \Cref{cond:row-col} is violated since the number 1 appears three times in the second row and second column, while the number 2 appears only once. \Cref{cond:off-row-col} is violated since the number 2 appears twice off the second row and second column, while the number 1 does not appear at all:
+\begin{equation*}
+	\begin{tikzpicture}[anchor=center, baseline]
+		\matrix (m) [
+			matrix of math nodes,
+			nodes={
+				rectangle,
+				minimum size=1.5em,
+				text depth=0.25ex,
+				inner sep=0pt,
+				outer sep=0pt,
+				anchor=center
+			},
+			row 2/.append style={nodes={preaction={fill=gray!30}}},
+			column 2/.append style={nodes={preaction={fill=gray!30}}},
+			inner sep=0pt,
+			left delimiter=(, right delimiter=),
+		] {
+			\x & 1 & 2 \\
+			1 & \x & 1 \\
+			2 & 2 & \x \\
+		};
+	\end{tikzpicture}\,.
+\end{equation*}
+Both matrices
+\begin{equation*}
+	B = \begin{pmatrix}
+		\x & 1 & 2 \\
+		2 & \x & 1 \\
+		1 & 2 & \x
+	\end{pmatrix}
+	\quad \text{and} \quad
+	C = \begin{pmatrix}
+		\x & 1 & 1 \\
+		2 & \x & 2 \\
+		2 & 1 & \x
+	\end{pmatrix}
+\end{equation*}
+are valid configurations satisfying \Cref{cond:row-col,cond:off-row-col}.
+\end{example}
+
+
+
+\begin{example}
+\label{ex:construction}
+For any $n>1$, it is easy to construct an $n\times n$ matrix which satisfies \Cref{cond:row-col,cond:off-row-col}. To achieve this, complete each row of the matrix as follows: fill in the entries on the $i$th row of the matrix with the numbers $1, \dots, n-1$ (in order) from left to right, beginning with the entry immediately to the right of the main diagonal and wrapping around cyclically as needed. More formally, let $A = \paren{a_{i,j}}_{1\leq i,j\leq n}$ be an $n\times n$ matrix ($n > 1$) where
+\begin{equation*}
+	a_{i,j} = \begin{cases}
+		\x & \text{if } i = j\,, \\
+		\paren{j - i} \bmod n & \text{if } i \neq j\,.
+	\end{cases}
+\end{equation*}
+The following series of matrices illustrate this idea:
+\begin{equation*}
+	\begin{pmatrix}
+		\x & 1 & 2 & 3 \\
+		~ & \x & ~ & ~ \\
+		~ & ~ & \x & ~ \\
+		~ & ~ & ~ & \x
+	\end{pmatrix}\,,\quad
+	\begin{pmatrix}
+		\x & 1 & 2 & 3 \\
+		3 & \x & 1 & 2 \\
+		~ & ~ & \x & ~ \\
+		~ & ~ & ~ & \x
+	\end{pmatrix}\,,\quad
+	\begin{pmatrix}
+		\x & 1 & 2 & 3 \\
+		3 & \x & 1 & 2 \\
+		2 & 3 & \x & 1 \\
+		~ & ~ & ~ & \x
+	\end{pmatrix}\,,\quad
+	\begin{pmatrix}
+		\x & 1 & 2 & 3 \\
+		3 & \x & 1 & 2 \\
+		2 & 3 & \x & 1 \\
+		1 & 2 & 3 & \x
+	\end{pmatrix}\,.
+\end{equation*}
+For this $4\times4$ example, it is easy to see that this method of construction yields a matrix satisfying \Cref{cond:row-col,cond:off-row-col}. To prove that this construction always works, we must first establish the following fact: any matrix satisfying \Cref{cond:row-col} also satisfies \Cref{cond:off-row-col}, and vice versa.
+\end{example}
+
+\begin{lemma}
+\label{lem:condition-1.1}
+If $A$ is an $n\times n$ matrix ($n > 1$) where \Cref{cond:row-col} holds, then the multiplicity of each of the numbers $1, \dots, n-1$ appearing on the $i$th row and the $i$th column (excluding the entry on the main diagonal) is exactly 2.
+\end{lemma}
+
+\begin{proof}
+Suppose that $A$ is an $n \times n$ matrix ($n > 1$) in which \Cref{cond:row-col} holds. There are $n-1$ entries on the $i$th row and $n-1$ entries on the $i$th column of $A$ (ignoring the diagonal entry $a_{i,i}$), for a total of $2(n-1)$ entries. Since the numbers $1, \dots, n-1$ must appear in the $i$th row and $i$th column with the same multiplicity, and there are $n-1$ such numbers, each number must appear exactly
+\begin{equation*}
+	\frac{2(n-1)}{n-1} = 2
+\end{equation*}
+times.
+\end{proof}
+
+\begin{lemma}
+\label{lem:condition-1.2}
+If $A$ is an $n \times n$ matrix with $n > 1$ where \Cref{cond:row-col} holds, then the multiplicity of each number $1, \dots, n-1$ appearing in the matrix $A$ (excluding the entries on the main diagonal) is exactly $n$.
+\end{lemma}
+
+\begin{proof}
+Suppose that $A = \paren{a_{i,j}}_{1\leq i,j\leq n}$ is an $n \times n$ matrix with $n > 1$ in which \Cref{cond:row-col} holds. Let $1 \leq k \leq n-1$ be a fixed but arbitrary integer. We want to show that $k$ appears exactly $n$ times in the matrix $A$, excluding the diagonal. By \Cref{lem:condition-1.1}, the value $k$ appears twice among the entries in the first row and first column (excluding the diagonal), twice among the entries in the second row and column, and so on, for a total of $2n$ counted appearances. However, this is obviously an over count of the actual number of appearances of the value $k$ found in $A$. In fact, if $k$ appears in entry $a_{i,j}$, then it is counted when considering the $i$th row and the $i$th column as well as the $j$th row and the $j$th column. And so, it follows that the number of times $k$ appears in $A$ is
+\begin{equation*}
+	\frac{2n}{2} = n\,,
+\end{equation*}
+as desired.
+\end{proof}
+
+\begin{proposition}
+\label{prop:condition-1}
+If $A$ is an $n \times n$ matrix ($n>1$) in which \Cref{cond:row-col} holds, then \Cref{cond:off-row-col}  must also hold.
+\end{proposition}
+
+\begin{proof}
+Let $A$ be an $n \times n$ matrix ($n > 1$) in which \Cref{cond:row-col} holds. We want to show that, for any $1 \leq i \leq n$, it must be the case that the values $1, \dots, n-1$ appearing off the $i$th row and the $i$th column (excluding the main diagonal) all have the same multiplicity. Let $1 \leq i \leq n$ and $1 \leq k \leq n-1$ be fixed but arbitrary. By \Cref{lem:condition-1.2}, the value $k$ appears exactly $n$ times within the matrix $A$ (excluding the main diagonal). Furthermore, by \Cref{lem:condition-1.1}, $k$ appears exactly twice among the entries in the $i$th row and the $i$th column (again excluding the diagonal). And so, $k$ appears $n-2$ times in the part of the matrix that lies off of the $i$th row and the $i$th column. Moreover, since $k$ was arbitrary, each value $1, \dots, n-1$ appears exactly $n-2$ times off the $i$th row and column. And because $i$ was also arbitrary, the same holds for all $i = 1, \dots, n$. Therefore, \Cref{cond:off-row-col} holds, as required.
+\end{proof}
+
+\begin{lemma}
+\label{lem:condition-2.1}
+If $A$ is an $n\times n$ matrix ($n>1$) where \Cref{cond:off-row-col} holds, then the multiplicity of each the numbers $1, \dots, n-1$ appearing off of the $i$th row and the $i$th column (excluding the entry on the main diagonal) is preciously $n-2$.
+\end{lemma}
+
+\begin{proof}
+Suppose that $A$ is an $n\times n$ matrix ($n>1$) in which \Cref{cond:off-row-col} holds. We will show that, for any $1\leq i\leq n$, there are $\paren{n-2}\paren{n-1}$ entries in $A$ that do not lie on the $i$th row, the $i$th column, or the main diagonal. It will then follow that, if the $n-1$ numbers $1, \dots, n-1$ all appear with the same multiplicity, that multiplicity must be $n-2$.
+
+Observe that there are $n^{2}$ entries with the matrix $A$. However, $n$ of these entries lie on the main diagonal, and $2\paren{n-1}$ lie on either the $i$th row or the $i$th column (note that the only entry that the $i$th row and the $i$th column have in common is the entry on the main diagonal). That is to say, there are $n^{2}-n-2\paren{n-1}$ entries in $A$ that are not on the main diagonal and also lie outside of the $i$th row and the $i$th column. Note that
+\begin{align*}
+	n^{2}-n-2\paren{n-1}
+	&= n\paren{n-1}-2\paren{n-1} \\
+	&= \paren{n-2}\paren{n-1}\,,
+\end{align*}
+as was to be shown.
+\end{proof}
+
+\begin{lemma}
+\label{lem:condition-2.2}
+If $A$ is an $n\times n$ matrix ($n>1$) where \Cref{cond:off-row-col} holds, then the multiplicity of each the numbers $1, \dots, n-1$ appearing in the matrix $A$, ignoring the entries on the main diagonal, is precisely $n$.
+\end{lemma}
+
+\begin{proof}
+Let $A = \paren{a_{i,j}}_{1\leq i,j\leq n}$ be an $n\times n$ matrix ($n>1$) in which \Cref{cond:row-col} holds, and let $1\leq k \leq n-1$ be a fixed by arbitrary integer. We need to show that $k$ appears exactly $n$ times within the matrix $A$. By \Cref{lem:condition-2.1}, $k$ must appear $n-2$ outside of first row an first column, $n-2$ times outside of the second row and second column, $n-2$ times outside of the third row and third column, and so on and so forth, for a total of $n\paren{n-2}$ appearances. However, this over counts the appearance of $k$ by $n-2$. To see this, note that for any entry $a_{g,h}$ of $A$, with $g\neq h$, is is the case that $a_{g,h}$ appears off of the $i$th row and $i$th for all $1\leq i\leq n$ except when $i=g$ or $i=h$. And so, entry $a_{g,h}$ is counted $n-2$ times. It follows that $k$ appears
+\begin{equation*}
+	\frac{n \paren{n-2}}{\paren{n-2}} = n
+\end{equation*} times in $A$, as desired.
+\end{proof}
+
+\begin{proposition}
+\label{prop:condition-2}
+If $A$ is an $n\times n$ matrix ($n>1$) in which \Cref{cond:off-row-col} holds, then \Cref{cond:row-col} must also hold.
+\end{proposition}
+
+\begin{proof}
+Let $A$ be an $n\times n$ matrix ($n>1$) in which \Cref{cond:off-row-col} holds. We want to show that, for any $1\leq i \leq n$, it must be the case that the values $1, \dots, n-1$ appearing on the $i$th row and the $i$th column (ignoring the entries on the main diagonal) all have the same multiplicity. Let $1\leq i\leq n$ and $1\leq k \leq n-1$ be fixed but arbitrary. By \Cref{lem:condition-2.2}, $k$ appears $n$ times within the matrix $A$, and by \Cref{lem:condition-2.1}, $k$ appears $n-2$ times off of the $i$th row and the $i$th column. And so, $k$ must appear $2$ times somewhere on the $i$th row and the $i$th column (ignoring the main diagonal). Moreover, since $k$ was arbitrary, it must be the case that each of the values $1, \dots, n-1$ appear two times somewhere on the $i$th row and the $i$th column. Furthermore, since $i$ was also arbitrary, it must be the case that each of the values $1, \dots, n-1$ appear two times somewhere on the $i$th row and the $i$th column for any $1\leq i\leq n$, as was to be shown.
+\end{proof}
+
+\Cref{prop:condition-1} along with \Cref{prop:condition-2} establish the following \namecref{thm:condition-equivalence}.
+
+\begin{theorem}
+\label{thm:condition-equivalence}
+Let $A$ be an $n \times n$ matrix with $n > 1$. Then $A$ satisfies \Cref{cond:row-col} if and only if it satisfies \Cref{cond:off-row-col}.
+\end{theorem}
+
+%\begin{proof}
+%Let $A = \paren{a_{i,j}}_{1\leq i,j\leq n}$ be an $n \times n$ matrix with $n > 1$. We will show that \Cref{cond:row-col} holds if and only if \Cref{cond:off-row-col} holds.
+%
+%\textbf{($\Rightarrow$)} Suppose that \Cref{cond:row-col} holds: for each $1 \leq i \leq n$, the values $1, \dots, n-1$ appear with equal multiplicity in the $i$th row and $i$th column of $A$, excluding the diagonal entry $a_{i,i}$.
+%
+%Let $1 \leq i \leq n$ and $1 \leq k \leq n-1$ be fixed but arbitrary integers. We want to count how often $k$ appears in entries \emph{off} the $i$th row and $i$th column (excluding the main diagonal). Since there are $2\paren{n-1}$ total entries in the $i$th row and column (excluding the diagonal entry $a_{i,i}$), and each of the $n-1$ values $1, \dots, n-1$ must appear with the same multiplicity in total on the $i$th row and column, it follows that each value will appear
+%\begin{equation*}
+%	\frac{2\paren{n-1}}{n-1} = 2
+%\end{equation*}
+%times in total. More specifically, $k$ will appear twice in the $i$th row and column combined.
+%
+%Notice that $k$ appears twice among the entries in the first row and first column (excluding the diagonal), twice among the entries in the second row and column, and so on, for a total of $2n$ counted appearances. However, this over counts the actual number of appearances of the value $k$ found in $A$. In fact, if $k$ appears in entry $a_{i,j}$, then it is counted when considering the $i$th row and the $i$th column as well as the $j$th row and the $j$th column. And so, it follows that the number of times $k$ appears in $A$ is
+%\begin{equation*}
+%	\frac{2n}{2} = n\,.
+%\end{equation*}
+%Subtracting the two appearances of $k$ in the $i$th row and column (excluding the diagonal entries), we get that $k$ must appear $n-2$ times off the $i$th row and $i$th column. Since this holds for all $i$ and all $k$, and $n-2$ is constant, \Cref{cond:off-row-col} holds.
+%
+%($\Leftarrow$) Now suppose \Cref{cond:off-row-col} holds: for each $1 \leq i \leq n$, the values $1, \dots, n-1$ appear with equal multiplicity in all entries of $A$ that are off both the $i$th row and $i$th column (excluding the diagonal).
+%
+%TBD
+%\end{proof}
+
+%\begin{proof}
+%Let $A$ be an $n \times n$ matrix with $n > 1$. We show that \Cref{cond:row-col} holds if and only if \Cref{cond:off-row-col} holds.
+%
+%\textbf{($\Rightarrow$)} Suppose \Cref{cond:row-col} holds: for each $1 \leq i \leq n$, the values $1, \dots, n-1$ appear with equal multiplicity in the $i$th row and $i$th column of $A$, excluding the diagonal entry $a_{i,i}$.
+%
+%Fix $1 \leq i \leq n$ and $1 \leq k \leq n-1$. We want to count how often $k$ appears in entries \emph{off} the $i$th row and $i$th column (excluding the main diagonal). Since $k$ appears with equal multiplicity in each row and column — say $r_k^{(i)}$ times in row $i$ and $c_k^{(i)}$ times in column $i$ — and this sum is always $2$ (as there are $2(n-1)$ entries in total per row and column, and $n-1$ possible values), each value $k$ appears twice in the $i$th row and column combined.
+%
+%Now fix any $k$. It appears a total of $n$ times in $A$ off the diagonal (each row/column contributes two appearances for each value, but each appearance gets counted twice — once by its row, once by its column — so the total is $\frac{2n}{2} = n$). Subtracting the two appearances in the $i$th row and column, it must appear $n-2$ times off the $i$th row and $i$th column. Since this holds for all $i$ and all $k$, and $n-2$ is constant, \Cref{cond:off-row-col} holds.
+%
+%\textbf{($\Leftarrow$)} Now suppose \Cref{cond:off-row-col} holds: for each $1 \leq i \leq n$, the values $1, \dots, n-1$ appear with equal multiplicity in all entries of $A$ that are off both the $i$th row and $i$th column (excluding the diagonal).
+%
+%Fix $k \in {1, \dots, n-1}$. Since each value appears with equal multiplicity off each row and column, and these regions are disjoint for each $i$, the number of appearances of $k$ in $A$ must be exactly $n$.
+%
+%Now consider the $i$th row and $i$th column. There are $2(n-1)$ entries in total (excluding $a_{i,i}$). The total number of appearances of $k$ in $A$ is $n$, and the number of times $k$ appears off the $i$th row and column is $n-2$, so $k$ must appear exactly $2$ times in the $i$th row and column combined. Since this holds for all $k$ and all $i$, and there are $n-1$ such values per row/column, each value must appear exactly twice and thus appear with equal multiplicity. Therefore, \Cref{cond:row-col} holds.
+%\end{proof}
+
+
+
+
+
+
+
+
+\Cref{thm:condition-equivalence} provides a useful tool for verifying whether a matrix satisfies \Cref{cond:row-col,cond:off-row-col}; it is much easier to check that \Cref{cond:row-col} holds than to verify that \Cref{cond:off-row-col} holds. This result will be leveraged to establish the following \namecref{prop:construction}.
+
+\begin{proposition}
+\label{prop:construction}
+For any $n>1$, there exists at least one matrix that satisfies \Cref{cond:row-col,cond:off-row-col}. Moreover, the construction given in \Cref{ex:construction} always yields a matrix which satisfies \Cref{cond:row-col} and \Cref{cond:off-row-col}.
+\end{proposition}
+
+\begin{proof}
+By \Cref{thm:condition-equivalence}, it suffices to show that the construction in \Cref{ex:construction} satisfies \Cref{cond:row-col}. To this end, we will show that for each $1 \leq i \leq n$, every number $1 \leq k \leq n-1$ appears exactly once in the $i$th row and once in the $i$th column of $A$ (excluding the diagonal entry) for a total of two times. In other words, every $1 \leq k \leq n-1$ occurs with equal multiplicity in the $i$th row and column for all $i$.
+
+Suppose $A = \paren{a_{i,j}}_{1 \leq i,j \leq n}$ is an $n \times n$ matrix $\paren{n > 1}$ where
+\begin{equation*}
+	a_{i,j} = \begin{cases}
+		\x & \text{if } i = j\,, \\
+		\paren{j - i} \bmod n & \text{if } i \neq j\,,
+	\end{cases}
+\end{equation*}
+as constructed in the manner of \Cref{ex:construction}. Now let $1 \leq i \leq n$ be fixed but arbitrary, and consider the entries in the $i$th row of $A$, excluding the diagonal entry $a_{i,i}$. For each $j \neq i$, we have that
+\begin{equation*}
+	a_{i,j} \equiv \paren{j - i} \bmod n\,,
+\end{equation*}
+where $a_{i,j}$ is the least non-negative residue modulo $n$ of $j - i$. Since $j$ ranges over all integers in $\set{1, \dots, n}$ except $i$, the values $\paren{j - i} \bmod n$ range over all nonzero residues modulo $n$ (i.e., the set $\set{1, \dots, n-1}$). To see that these are all distinct, suppose there exist integers $1 \leq g, h \leq n$ with $g, h \neq i$ for which $a_{i,g} = a_{i,h}$. Then,
+\begin{equation*}
+	g - i \equiv h - i \bmod n\,.
+\end{equation*}
+It follows that $n \mid \paren{g - i} - \paren{h - i}$, which implies $n \mid g - h$. Since $1 \leq g, h \leq n$, we have $\abs{g - h} \leq n - 1$. Consequently, if $n \mid g - h$, then $g - h = 0$ and $g = h$. And so, each of the values $a_{i,j}$ with $j \neq i$ is distinct, and every $1 \leq k \leq n-1$ appears on the $i$th row of $A$.
+
+An identical argument applies to the $i$th column, since for $j \neq i$, we have
+\begin{equation*}
+	a_{j,i} \equiv \paren{i - j} \bmod n,
+\end{equation*}
+which also yields the set $\set{1, \dots, n-1}$ without repetition. Therefore, for each $1 \leq i \leq n$, every number $1 \leq k \leq n-1$ appears exactly once in both the $i$th row and the $i$th column of $A$, excluding the diagonal entry. Therefore, \Cref{cond:row-col} is satisfied.
+\end{proof}
+
+Once a configuration satisfying \Cref{cond:row-col,cond:off-row-col} is found, generating additional solutions becomes straightforward. One approach is to permute the values $1, \dots, n-1$ within the matrix entries, resulting in a new valid configuration; see \Cref{ex:permute-entries} for an illustration. Another method is to permute the rows and columns of the matrix simultaneously, which also produces a new solution; this is demonstrated in \Cref{ex:permute-rows-columns}.
+
+\begin{example}
+\label{ex:permute-entries}
+Recall the two matrices
+\begin{equation*}
+	B = \begin{pmatrix}
+		\x & 1 & 2 \\
+		2 & \x & 1 \\
+		1 & 2 & \x
+	\end{pmatrix}
+	\quad \text{and} \quad
+	C = \begin{pmatrix}
+		\x & 1 & 1 \\
+		2 & \x & 2 \\
+		2 & 1 & \x
+	\end{pmatrix}
+\end{equation*}
+first introduced as valid configurations to our \namecref{problem} back in \Cref{ex:3x3}. If we were to permute the values $\{1, 2\}$ in these matrices, we would obtain two more matrices that are also valid configurations, as later established in \Cref{?}. The only non-identity permutation on $\{1, 2\}$ is $\sigma = \paren{1\ 2}$ in cycle notation.
+
+Applying $\sigma$ to the entries in $B$ and $C$, we obtain:
+\begin{equation*}
+	B' = \begin{pmatrix}
+		\x & 2 & 1 \\
+		1 & \x & 2 \\
+		2 & 1 & \x
+	\end{pmatrix}
+	\quad \text{and} \quad
+	C' = \begin{pmatrix}
+		\x & 2 & 2 \\
+		1 & \x & 1 \\
+		1 & 2 & \x
+	\end{pmatrix}\,.
+\end{equation*}
+
+Observe that $B$ and $B^{\prime}$ are not essentially distinct solutions, as they differ only by a permutation of the values $\set{1, 2}$. Any non-identity permutation of the values ${1, \dots, n-1}$ applied to a valid configuration will always produce another valid configuration, though not necessarily a genuinely new one. However, the matrix $C$ represents a truly distinct configuration from $B$ and $B^{\prime}$, since it cannot be obtained by permuting the values within either $B$ or $B^{\prime}$. This idea will be explored further in \Cref{def:equivalence-class}, where we group matrices into equivalence classes based on such permutations.
+\end{example}
+
+
+\begin{example}
+\label{ex:permute-rows-columns}
+Recall the matrix
+\begin{equation*}
+	A = \begin{pmatrix}
+		\x & 1 & 2 & 3 \\
+		3 & \x & 1 & 2 \\
+		2 & 3 & \x & 1 \\
+		1 & 2 & 3 & \x
+	\end{pmatrix},
+\end{equation*}
+which was constructed using the method outlined in \Cref{ex:construction} and appears there as well.
+
+Now, consider permuting the rows and columns of $A$ simultaneously by the same permutation. For example, let $\pi = (1\ 2) \in S_4$, which swaps rows $1$ and $2$ and also columns $1$ and $2$. Applying $\pi$ to $A$ produces
+\begin{equation*}
+	A^{\prime} = \begin{pmatrix}
+		\x & 3 & 1 & 2 \\
+		1 & \x & 2 & 3 \\
+		2 & 1 & \x & 3 \\
+		3 & 2 & 1 & \x
+	\end{pmatrix}\,,
+\end{equation*}
+which is another valid configuration distinct from $A$.
+
+However, not all such permutations yield a new matrix. For instance, applying the 4-cycle $\pi = (1\ 3\ 4\ 2)$ to rows and columns of $A$ results in the original matrix $A$.
+
+This example illustrates that permuting rows and columns together can produce new configurations or preserve the original one, depending on the permutation chosen.
+\end{example}
+
+
+\begin{definition}
+\label{def:equivalence-class}
+Let $A = \paren{a_{i,j}}_{1 \leq i,j \leq n}$ and $B = \paren{b_{i,j}}_{1 \leq i,j \leq n}$ be two $n \times n$ matrices with $n > 1$ that satisfy \Cref{cond:row-col,cond:off-row-col}. We say that $A$ and $B$ are \emph{equivalent up to value permutation} if there exists a permutation $\sigma \in S_{n-1}$ such that $B$ is obtained from $A$ by replacing every non-diagonal entry $a_{i,j}$ with $\sigma(a_{i,j})$.
+
+This defines an equivalence relation on the set of all valid configurations (i.e., matrices solving \Cref{problem}), and we refer to the resulting equivalence classes as \emph{permutation classes}.
+\end{definition}
+
+\begin{remark}
+Any matrix obtained from a valid configuration by applying a value permutation $\sigma \in S_{n-1}$ remains a valid configuration. This is because permuting the values uniformly across all non-diagonal entries preserves the multiplicities required by \Cref{cond:row-col} and \Cref{cond:off-row-col}.
+\end{remark}
+
+
+\end{document}
